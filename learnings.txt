@@ -1,0 +1,14 @@
+
+# Approach 1 
+spawning up a separare Goroutine for each resoultion, doesnt work because for a 4 core machine each ffmpeg instance uses 4 threads and if we create multiple ffmpeg instance each instance uses 4 thread, it overloads the CPU and reduces the time  
+
+# Approach 2
+Use ffmpeg filters for create hls for more resultion
+# Approach 3 
+Divide the vedio into chunks and process them parallelly 
+
+  separare command 
+  ffmpeg -i input.mp4 -c copy -f segment -segment_time 30 -segment_overlap 1 chunks/part_%03d.mp4
+
+  combining the countinues chunks 
+  ffmpeg -f concat -safe 0 -i <(for d in chunk_part_*; do for f in "$d"/360p*.ts; do echo "file '$PWD/$f'"; done; done) -c copy -hls_time 10 -hls_list_size 0 -hls_segment_filename "output_360p_%03d.ts" master_360p.m3u8
